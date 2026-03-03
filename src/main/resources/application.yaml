@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: reactive-resilience4j
+  r2dbc:
+    url: r2dbc:h2:mem:///testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+
+server:
+  port: 8080
+
+resilience4j.circuitbreaker:
+  circuitBreakerAspectOrder: 2
+  configs:
+    default:
+      registerHealthIndicator: true
+      slidingWindowSize: 10
+      minimumNumberOfCalls: 5
+      permittedNumberOfCallsInHalfOpenState: 3
+      automaticTransitionFromOpenToHalfOpenEnabled: true
+      waitDurationInOpenState: 5s
+      failureRateThreshold: 50
+      eventConsumerBufferSize: 10
+  instances:
+    externalApi:
+      baseConfig: default
+
+resilience4j.retry:
+  retryAspectOrder: 1
+  instances:
+    externalApi:
+      maxAttempts: 3
+      waitDuration: 1s
+      enableExponentialBackoff: true
+      exponentialBackoffMultiplier: 2
+
+logging:
+  level:
+    io.github.ljj7kr: DEBUG
+    io.github.resilience4j: DEBUG
